@@ -1,0 +1,10 @@
+*.mkv
+*.mp4
+*.jpg
+*.png
+uv.lock
+*.sh
+*.egg-info
+*.pt
+*.pth
+fruitsplat/__pycache__/

@@ -1,0 +1,76 @@
+[project]
+name = "fruitsplat"
+description = "FruitSplat Method from DexFruit."
+version = "0.1.0"
+requires-python = ">=3.10,<3.11"
+
+dependencies = [
+    "torch >= 2.1.0",
+    "torchvision >= 0.16.0",
+    "torchaudio >= 2.1.0",
+    "nerfstudio", # Source specified in [tool.uv.sources]
+    "sam-2", # Source specified in [tool.uv.sources] - Official Facebook Research SAM2
+    "ultralytics",
+    "open3d >= 0.19.0",
+    "gsplat >= 1.4.0",
+    "omegaconf >= 2.3.0",
+    "plotly >= 6.0.0",
+]
+
+[project.optional-dependencies]
+# PyTorch with CUDA 11.8 - install separately with uv
+# uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+cuda = [
+    "torch >= 2.1.0",
+    "torchvision >= 0.16.0", 
+    "torchaudio >= 2.1.0",
+]
+
+# Development dependencies
+dev = [
+    "pytest",
+    "black",
+    "ruff",
+] 
+
+[tool.setuptools.packages.find]
+include = ["fruitsplat*"]
+
+# register the entry point of your new method here:
+[project.entry-points.'nerfstudio.method_configs']
+fruitsplat = 'fruitsplat.fruitsplat_config:fruitsplat_method'
+
+# Custom FruitSplat Scripts
+[project.scripts]
+ns-process-data-fruitsplat = "fruitsplat.fruitsplat_process_video:entrypoint"
+ns-eval-fruitsplat = "fruitsplat.fruitsplat_eval:entrypoint"
+ns-export-fruitsplat = "fruitsplat.fruitsplat_exporter:entrypoint"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# uv-specific configuration
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu118"
+explicit = true  # Only used for torch packages via [tool.uv.sources]
+
+[tool.uv]
+# Use system CUDA 11.8
+prerelease = "allow"  # Allow pre-release versions if needed
+preview = true  # Enable preview features to suppress experimental feature warnings
+
+# Provide torch as a build dependency for packages that need it during build
+[tool.uv.extra-build-dependencies]
+sam-2 = ["torch"]
+
+[tool.uv.sources]
+# PyTorch packages from CUDA 11.8 index
+torch = { index = "pytorch" }
+torchvision = { index = "pytorch" }
+torchaudio = { index = "pytorch" }
+
+# Core dependencies from GitHub
+nerfstudio = { git = "https://github.com/nerfstudio-project/nerfstudio.git", branch = "main" }
+sam-2 = { git = "https://github.com/facebookresearch/sam2.git", branch = "main" }
